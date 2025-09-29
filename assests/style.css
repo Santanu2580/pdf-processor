@@ -1,0 +1,70 @@
+/* Main container styling */
+.main > div {
+    padding-top: 2rem;
+}
+
+/* Header styling */
+h1 {
+    color: #1f77b4;
+    font-weight: 600;
+}
+
+/* Card-like containers */
+.stContainer > div {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    border: 1px solid #e9ecef;
+}
+
+/* File upload area */
+.stFileUploader > div {
+    border: 2px dashed #1f77b4;
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    background-color: #f8f9ff;
+}
+
+/* Progress bar styling */
+.stProgress > div > div {
+    background-color: #1f77b4;
+}
+
+/* Button styling */
+.stButton > button {
+    background-color: #1f77b4;
+    color: white;
+    border-radius: 5px;
+    border: none;
+    font-weight: 500;
+}
+
+.stButton > button:hover {
+    background-color: #1565c0;
+    color: white;
+}
+
+/* Metrics styling */
+.metric-container {
+    background-color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Sidebar styling */
+.sidebar .sidebar-content {
+    padding: 2rem 1rem;
+}
+
+/* Log container */
+.log-container {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+}
