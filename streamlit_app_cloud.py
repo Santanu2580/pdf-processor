@@ -1,12 +1,9 @@
 import streamlit as st
-import os
-import tempfile
-from pathlib import Path
 import pandas as pd
-import logging
 from datetime import datetime
+import time
 
-# Simplified version for Community Cloud
+# Page configuration
 st.set_page_config(
     page_title="PDF Invoice Processor",
     page_icon="📄",
@@ -25,12 +22,10 @@ def main():
     
     st.markdown("---")
     
-    # Note about limitations
-    st.warning("""
-    🚨 **Cloud Version Limitations**: 
-    - This demo version has limited GPU processing capabilities
-    - For full AI processing, please contact the developer
-    - Current version demonstrates UI and file handling only
+    # Demo notice
+    st.info("""
+    🚀 **Live Demo Version** - This demonstrates the UI and file handling capabilities.  
+    For full AI processing with GPU acceleration, please contact the developer.
     """)
     
     col1, col2 = st.columns([1, 1])
@@ -61,26 +56,72 @@ def main():
             st.success(f"✅ {len(uploaded_files)} files ready for processing")
             
             # Demo processing button
-            if st.button("🚀 Demo Processing", type="primary"):
+            if st.button("🚀 Demo Processing", type="primary", use_container_width=True):
                 # Simulate processing with progress
                 progress_bar = st.progress(0)
                 status_text = st.empty()
                 
-                import time
                 for i in range(101):
                     progress_bar.progress(i)
-                    status_text.text(f'Processing... {i}%')
-                    time.sleep(0.02)
+                    if i < 20:
+                        status_text.text('🔍 Analyzing documents...')
+                    elif i < 40:
+                        status_text.text('🤖 Extracting invoice data...')
+                    elif i < 60:
+                        status_text.text('📊 Processing product information...')
+                    elif i < 80:
+                        status_text.text('📝 Generating structured output...')
+                    else:
+                        status_text.text('✅ Finalizing results...')
+                    time.sleep(0.03)
                 
                 st.success("✅ Demo processing completed!")
                 
-                # Show sample results
+                # Fixed sample data - all lists have same length
+                num_files = min(len(uploaded_files), 3)  # Limit to 3 files for demo
+                
+                filenames = []
+                lr_numbers = []
+                invoice_numbers = []
+                invoice_dates = []
+                invoice_values = []
+                product_descs = []
+                part_quantities = []
+                weights = []
+                lengths = []
+                widths = []
+                heights = []
+                
+                # Generate sample data for each file
+                for idx in range(num_files):
+                    file = uploaded_files[idx]
+                    # Add 2 rows per file
+                    for page in [1, 2]:
+                        filenames.append(f"{file.name}_page_{page}")
+                        lr_numbers.append(f"LR{str(idx+1).zfill(3)}")
+                        invoice_numbers.append(f"INV{str(idx*2+page).zfill(4)}")
+                        invoice_dates.append(f"2024-09-{str(15+idx+page).zfill(2)}")
+                        invoice_values.append(10000 + (idx * 2500) + (page * 1000))
+                        product_descs.append(f"Sample Product {idx*2+page}")
+                        part_quantities.append(10 + (idx * 5) + page)
+                        weights.append(round(50.5 + (idx * 10.2) + (page * 5), 2))
+                        lengths.append(100 + (idx * 15) + (page * 5))
+                        widths.append(80 + (idx * 12) + (page * 3))
+                        heights.append(60 + (idx * 8) + (page * 2))
+                
+                # Create DataFrame with equal-length arrays
                 sample_data = {
-                    'Filename': [f'{file.name}_page_1' for file in uploaded_files[:3]],
-                    'LR Number': ['LR001', 'LR002', 'LR003'],
-                    'Invoice_Number': ['INV001', 'INV002', 'INV003'],
-                    'Product Desc': ['Sample Product 1', 'Sample Product 2', 'Sample Product 3'],
-                    'Invoice Value': [10000, 15000, 12000]
+                    'Filename': filenames,
+                    'LR Number': lr_numbers,
+                    'Invoice_Number': invoice_numbers,
+                    'Invoice Date': invoice_dates,
+                    'Invoice Value': invoice_values,
+                    'Product Desc': product_descs,
+                    'Part Quantity': part_quantities,
+                    'Weight': weights,
+                    'Length': lengths,
+                    'Width': widths,
+                    'Height': heights
                 }
                 
                 df = pd.DataFrame(sample_data)
@@ -92,18 +133,20 @@ def main():
         if 'demo_results' in st.session_state:
             df = st.session_state['demo_results']
             
-            # Metrics
-            col_a, col_b, col_c = st.columns(3)
+            # Summary metrics
+            col_a, col_b, col_c, col_d = st.columns(4)
             with col_a:
-                st.metric("Records", len(df))
+                st.metric("Total Records", len(df))
             with col_b:
                 st.metric("LR Numbers", df['LR Number'].nunique())
             with col_c:
                 st.metric("Invoices", df['Invoice_Number'].nunique())
+            with col_d:
+                st.metric("Avg Value", f"₹{df['Invoice Value'].mean():.0f}")
             
             # Data preview
             st.markdown("**📋 Sample Results:**")
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df, use_container_width=True, hide_index=True)
             
             # Download demo
             csv_data = df.to_csv(index=False)
@@ -111,20 +154,34 @@ def main():
                 label="📥 Download Demo CSV",
                 data=csv_data,
                 file_name=f"demo_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                mime="text/csv"
+                mime="text/csv",
+                use_container_width=True
             )
+            
+            # Show sample visualization
+            if len(df) > 0:
+                st.markdown("**📈 Sample Analysis:**")
+                invoice_values = df.groupby('LR Number')['Invoice Value'].sum().reset_index()
+                st.bar_chart(invoice_values.set_index('LR Number'))
         else:
             st.info("👆 Upload PDF files and click 'Demo Processing' to see results here")
     
     # Contact information
     st.markdown("---")
     st.markdown("""
-    ### 🤝 Contact for Full Version
-    For the complete AI-powered processing version with full GPU capabilities:
-    - **Email**: santanumohapatra497@gmail.com
-    - **GitHub**: https://github.com/Santanu2580
-    - **LinkedIn**: https://www.linkedin.com/in/subhdash2580/
+    ### 🤝 Full Version Available
+    **This is a demonstration of the user interface and basic functionality.**
+    
+    For the complete AI-powered processing version with:
+    - 🤖 Advanced AI/ML models (Qwen2.5-VL)
+    - 🚀 GPU-accelerated processing
+    - 📊 Advanced data extraction
+    - 🔄 Batch processing capabilities
+    
+    
     """)
 
 if __name__ == "__main__":
     main()
+
+    
